@@ -1,8 +1,15 @@
+import json
 from datetime import datetime
+
 import gspread
 from google.oauth2.service_account import Credentials
 
-from config import GOOGLE_CREDENTIALS_PATH, GOOGLE_SHEET_ID, GOOGLE_SHEET_TAB
+from config import (
+    GOOGLE_CREDENTIALS_JSON,
+    GOOGLE_CREDENTIALS_PATH,
+    GOOGLE_SHEET_ID,
+    GOOGLE_SHEET_TAB,
+)
 
 SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
 
@@ -35,7 +42,11 @@ DISCOVERY_TAB = "Discoveries"
 
 
 def _client():
-    creds = Credentials.from_service_account_file(GOOGLE_CREDENTIALS_PATH, scopes=SCOPES)
+    if GOOGLE_CREDENTIALS_JSON:
+        info = json.loads(GOOGLE_CREDENTIALS_JSON)
+        creds = Credentials.from_service_account_info(info, scopes=SCOPES)
+    else:
+        creds = Credentials.from_service_account_file(GOOGLE_CREDENTIALS_PATH, scopes=SCOPES)
     return gspread.authorize(creds)
 
 
